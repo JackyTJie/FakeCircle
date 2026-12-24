@@ -42,18 +42,18 @@ import androidx.compose.ui.unit.dp
                 Box(Modifier.weight(1f)) {
                     when(tab) {
                         "发现" -> Column {
-                            Cell("朋友圈", Icons.Outlined.Camera, Green, onClick={route="feed"})
+                            Cell("朋友圈", WeIcons.Camera, MaterialTheme.colorScheme.primary, onClick={route="feed"})
                             Spacer(Modifier.height(9.dp))
-                            Cell("扫一扫", WeIcons.Scan, androidx.compose.ui.graphics.Color(0xFF4C92CE), onClick={toast("FakeCircle 仅实现朋友圈相关功能")})
-                            Cell("听一听", Icons.Outlined.MusicNote, androidx.compose.ui.graphics.Color(0xFFE26669), onClick={toast("FakeCircle 仅实现朋友圈相关功能")})
+                            Cell("扫一扫", ReferenceGlyphs.Scan, androidx.compose.ui.graphics.Color(0xFF4C92CE), onClick={toast("FakeCircle 仅实现朋友圈相关功能")})
+                            Cell("听一听", ReferenceGlyphs.Music, androidx.compose.ui.graphics.Color(0xFFE26669), onClick={toast("FakeCircle 仅实现朋友圈相关功能")})
                             Spacer(Modifier.height(9.dp))
-                            Cell("看一看", WeIcons.Look, androidx.compose.ui.graphics.Color(0xFFD2AC46), onClick={toast("FakeCircle 仅实现朋友圈相关功能")})
-                            Cell("搜一搜", WeIcons.Spark, androidx.compose.ui.graphics.Color(0xFFE26669), onClick={toast("FakeCircle 仅实现朋友圈相关功能")})
+                            Cell("看一看", ReferenceGlyphs.Look, androidx.compose.ui.graphics.Color(0xFFD2AC46), onClick={toast("FakeCircle 仅实现朋友圈相关功能")})
+                            Cell("搜一搜", ReferenceGlyphs.Spark, androidx.compose.ui.graphics.Color(0xFFE26669), onClick={toast("FakeCircle 仅实现朋友圈相关功能")})
                             Spacer(Modifier.height(9.dp))
-                            Cell("小程序", WeIcons.Mini, androidx.compose.ui.graphics.Color(0xFF9184DE), onClick={toast("FakeCircle 仅实现朋友圈相关功能")})
+                            Cell("小程序", ReferenceGlyphs.Mini, androidx.compose.ui.graphics.Color(0xFF9184DE), onClick={toast("FakeCircle 仅实现朋友圈相关功能")})
                         }
                         "我" -> Settings(vm, data, { route="profile" }, { openPerson("me") }, { route="contacts" }, { route="about" })
-                        "通讯录" -> ContactList(vm, data.people, ::openPerson)
+                        "通讯录" -> ContactList(vm, data.people, onPerson=::openPerson)
                         else -> Column(Modifier.fillMaxSize(), horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.Center) {
                             Icon(WeIcons.Chat, null, Modifier.size(48.dp), tint=MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(15.dp)); Text("从「发现」进入朋友圈", color=MaterialTheme.colorScheme.onSurfaceVariant)
@@ -62,10 +62,10 @@ import androidx.compose.ui.unit.dp
                 }
                 HorizontalDivider(thickness=.5.dp)
                 Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).height(61.dp)) {
-                    listOf("微信" to WeIcons.Chat, "通讯录" to WeIcons.Contacts, "发现" to WeIcons.Discover, "我" to WeIcons.Person).forEach { (name, icon) ->
+                    listOf(Triple("微信",DiscoveryIcons.Chat,DiscoveryIcons.ChatFilled), Triple("通讯录",WeIcons.Contacts,WeIcons.ContactsFilled), Triple("发现",WeIcons.DiscoverOutline,WeIcons.Discover), Triple("我",WeIcons.Person,WeIcons.PersonFilled)).forEach { (name, outline, filled) ->
                         Column(Modifier.weight(1f).fillMaxHeight().clickable { tab=name }, horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.Center) {
-                            Icon(icon, name, Modifier.size(27.dp), tint=if (tab==name) Green else MaterialTheme.colorScheme.onSurface)
-                            Text(name, style=MaterialTheme.typography.labelSmall, color=if(tab==name) Green else MaterialTheme.colorScheme.onSurface)
+                            Icon(if(tab==name)filled else outline, name, Modifier.size(27.dp), tint=if (tab==name) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                            Text(name, style=MaterialTheme.typography.labelSmall, color=if(tab==name) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 }

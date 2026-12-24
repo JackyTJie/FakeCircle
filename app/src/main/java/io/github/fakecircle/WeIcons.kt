@@ -1,48 +1,113 @@
+// Generated from WeUI icon at c9dc64ea1a9c4ba87c018bed214eb8731e6e2e04 by scripts/import_weui_icons.py.
+// Upstream MIT declaration and source: third_party/weui-icons/NOTICE.md.
 package io.github.fakecircle
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
-import kotlin.math.*
 
-/** Independently drawn thin outline icons matching the reference's visual weight. */
 object WeIcons {
-    private fun outline(name: String, path: String) = ImageVector.Builder(name,24.dp,24.dp,24f,24f).addPath(
-        PathParser().parsePathString(path).toNodes(),stroke=SolidColor(Color.Black),strokeLineWidth=1.25f,strokeLineCap=StrokeCap.Round,strokeLineJoin=StrokeJoin.Round).build()
-    val Back=outline("Back","M15 3L6 12L15 21")
-    val Search=outline("Search","M10.5 2.5a8 8 0 1 0 0 16a8 8 0 1 0 0 -16M16.5 16.5L22 22")
-    val Add=outline("Add","M12 1a11 11 0 1 0 0 22a11 11 0 1 0 0 -22M12 5V19M5 12H19")
-    val Camera=outline("Camera","M2 7H7L9 3H15L17 7H22V21H2ZM12 9a4 4 0 1 0 0 8a4 4 0 1 0 0 -8")
-    val Chat=outline("Chat","M12 2C6 2 1 5.5 1 10.5C1 13.5 2.5 15.5 5 17L4 22L9 19C16 21 23 16.5 23 10.5C23 5.5 18 2 12 2Z")
-    val Person=outline("Person","M12 1C9.5 1 8 3 8 6C8 9 10 10 9 12C8 14 3 16 2 18V22H22V18C21 16 16 14 15 12C14 10 16 9 16 6C16 3 14.5 1 12 1Z")
-    val Contacts=outline("Contacts","M10 1C7.5 1 6 3 6 6C6 9 8 10 7 12C6 14 2 16 1 18V22H20V18C19 16 14 14 13 12C12 10 14 9 14 6C14 3 12.5 1 10 1ZM18 6H23M18 10H23M19 14H23")
-    val Discover=ImageVector.Builder("Discover",24.dp,24.dp,24f,24f).addPath(PathParser().parsePathString("M12 0a12 12 0 1 0 0 24a12 12 0 1 0 0 -24M8 9L18 5L14 15L4 19Z").toNodes(),fill=SolidColor(Color.Black),pathFillType=PathFillType.EvenOdd).build()
-    val Mini=outline("MiniProgram","M12 1a11 11 0 1 0 0 22a11 11 0 1 0 0 -22M11 11V7C11 3 18 4 18 8C18 11 14 12 13 13V17C13 21 6 20 6 16C6 13 10 12 11 11Z")
-    val Scan=outline("Scan","M7 2H3V7M17 2H21V7M3 17V22H7M21 17V22H17M5 12H19M6 8V16M18 8V16")
-    val Look=outline("Look","M12 1L21 6V18L12 23L3 18V6ZM3 6L12 11L21 6M12 11V23M3 18L12 13L21 18M12 1V11")
-    val Spark=outline("Spark","M12 1L11 8M3 6L8 9M1 13L8 12M5 22L9 15M16 22L13 15M23 11L16 11")
-}
-@Composable fun MomentsIcon() {
-    val colors=listOf(Color(0xFF6397CC),Color(0xFF8B79C7),Color(0xFFD7776B),Color(0xFFC5A759),Color(0xFF8DB36C),Color(0xFF5BAD85))
-    Canvas(Modifier.size(25.dp)) {
-        val radius=size.minDimension*.44f; val center=Offset(size.width/2,size.height/2);val stroke=size.width*.045f
-        colors.forEachIndexed {i,c ->
-            drawArc(c,startAngle=i*60f-90,sweepAngle=60f,useCenter=false,topLeft=Offset(center.x-radius,center.y-radius),size=androidx.compose.ui.geometry.Size(radius*2,radius*2),style=Stroke(stroke))
-            val angle=(i*60-90)*PI/180
-            val from=Offset(center.x+radius*cos(angle).toFloat(),center.y+radius*sin(angle).toFloat())
-            val to=Offset(center.x+radius*.48f*cos(angle+PI*.67).toFloat(),center.y+radius*.48f*sin(angle+PI*.67).toFloat())
-            drawLine(c,from,to,strokeWidth=stroke)
+    private data class Shape(val path: String, val evenOdd: Boolean, val rotation: Float = 0f,
+        val pivotX: Float = 0f, val pivotY: Float = 0f, val x: Float = 0f, val y: Float = 0f)
+    private fun vector(name: String, width: Float, height: Float, vararg paths: Shape): ImageVector {
+        val builder = ImageVector.Builder(name, width.dp, height.dp, width, height)
+        paths.forEach { shape ->
+            builder.addGroup(rotate = shape.rotation, pivotX = shape.pivotX, pivotY = shape.pivotY,
+                translationX = shape.x, translationY = shape.y)
+            builder.addPath(PathParser().parsePathString(shape.path).toNodes(), fill = SolidColor(Color.Black),
+                pathFillType = if (shape.evenOdd) PathFillType.EvenOdd else PathFillType.NonZero)
+            builder.clearGroup()
         }
+        return builder.build()
     }
+    val Back = vector("Back", 12.0f, 24.0f,
+        Shape("M 10 19.438 L 8.955 20.5 l -7.666 -7.79 a 1.02 1.02 0 0 1 0 -1.42 L 8.955 3.5 10 4.563 2.682 12 10 19.438 z", true)
+    )
+    val Search = vector("Search", 24.0f, 24.0f,
+        Shape("M 16.31 15.561 l 4.114 4.115 -.848 .848 -4.123 -4.123 a 7 7 0 1 1 .857 -.84 z M 16.8 11 a 5.8 5.8 0 1 0 -11.6 0 5.8 5.8 0 0 0 11.6 0 z", true)
+    )
+    val Add = vector("Add", 24.0f, 24.0f,
+        Shape("M 11.4 11.4 V 7 h 1.2 v 4.4 H 17 v 1.2 h -4.4 V 17 h -1.2 v -4.4 H 7 v -1.2 h 4.4 z M 12 22 C 6.477 22 2 17.523 2 12 S 6.477 2 12 2 s 10 4.477 10 10 -4.477 10 -10 10 z m 0 -1.2 a 8.8 8.8 0 1 0 0 -17.6 8.8 8.8 0 0 0 0 17.6 z", true)
+    )
+    val Camera = vector("Camera", 24.0f, 24.0f,
+        Shape("M 14.358 5.2 H 9.642 l -2 3 H 3.2 v 10.6 h 17.6 V 8.2 h -4.442 l -2 -3 z m .374 -1.2 a .5 .5 0 0 1 .416 .223 L 17 7 h 4 a 1 1 0 0 1 1 1 v 11 a 1 1 0 0 1 -1 1 H 3 a 1 1 0 0 1 -1 -1 V 8 a 1 1 0 0 1 1 -1 h 4 l 1.852 -2.777 A .5 .5 0 0 1 9.268 4 h 5.464 z M 12 15.8 a 2.8 2.8 0 1 0 0 -5.6 2.8 2.8 0 0 0 0 5.6 z m 0 1.2 a 4 4 0 1 1 0 -8 4 4 0 0 1 0 8 z", true)
+    )
+    val CameraFilled = vector("CameraFilled", 24.0f, 24.0f,
+        Shape("M 14.732 4 a .5 .5 0 0 1 .416 .223 L 17 7 h 4 a 1 1 0 0 1 1 1 v 11 a 1 1 0 0 1 -1 1 H 3 a 1 1 0 0 1 -1 -1 V 8 a 1 1 0 0 1 1 -1 h 4 l 1.852 -2.777 A .5 .5 0 0 1 9.268 4 h 5.464 z M 12 16.5 a 3.5 3.5 0 1 0 0 -7 3.5 3.5 0 0 0 0 7 z", true)
+    )
+    val Chat = vector("Chat", 24.0f, 24.0f,
+        Shape("M 10.503 17.8 H 20.5 a .3 .3 0 0 0 .3 -.3 v -12 a .3 .3 0 0 0 -.3 -.3 h -17 a .3 .3 0 0 0 -.3 .3 v 12 a .3 .3 0 0 0 .3 .3 h 4.7 v 2.303 l 2.303 -2.303 z M 11 19 l -2.293 2.293 A 1 1 0 0 1 7 20.586 V 19 H 3.5 A 1.5 1.5 0 0 1 2 17.5 v -12 A 1.5 1.5 0 0 1 3.5 4 h 17 A 1.5 1.5 0 0 1 22 5.5 v 12 a 1.5 1.5 0 0 1 -1.5 1.5 H 11 z", true)
+    )
+    val ChatFilled = vector("ChatFilled", 24.0f, 24.0f,
+        Shape("M 11 19 l -2.293 2.293 A 1 1 0 0 1 7 20.586 V 19 H 3.5 A 1.5 1.5 0 0 1 2 17.5 v -12 A 1.5 1.5 0 0 1 3.5 4 h 17 A 1.5 1.5 0 0 1 22 5.5 v 12 a 1.5 1.5 0 0 1 -1.5 1.5 H 11 z", true)
+    )
+    val Person = vector("Person", 24.0f, 24.0f,
+        Shape("M 20.3 19.8 v -.485 c 0 -.229 -.235 -.605 -.44 -.705 l -5.66 -2.76 c -1.527 -.745 -1.904 -2.546 -.81 -3.843 l .36 -.428 c .552 -.654 1.05 -2.014 1.05 -2.868 V 7 c 0 -1.545 -1.254 -2.8 -2.8 -2.8 A 2.803 2.803 0 0 0 9.2 7 v 1.71 c 0 .856 .496 2.21 1.05 2.866 l .36 .429 c 1.097 1.299 .715 3.099 -.81 3.843 L 4.14 18.61 c -.203 .099 -.44 .479 -.44 .705 v .485 h 16.6 z M 2.5 20 v -.685 c 0 -.685 .498 -1.483 1.114 -1.784 l 5.66 -2.762 c .821 -.4 1.012 -1.288 .42 -1.99 l -.362 -.429 C 8.596 11.478 8 9.85 8 8.71 V 7 a 4 4 0 0 1 8 0 v 1.71 c 0 1.14 -.6 2.773 -1.332 3.642 l -.361 .428 c -.59 .699 -.406 1.588 .419 1.99 l 5.66 2.762 c .615 .3 1.114 1.093 1.114 1.783 V 20 a 1 1 0 0 1 -1 1 h -17 a 1 1 0 0 1 -1 -1 z", true)
+    )
+    val PersonFilled = vector("PersonFilled", 24.0f, 24.0f,
+        Shape("M 2.5 20 v -.685 c 0 -.685 .498 -1.483 1.114 -1.784 l 5.66 -2.762 c .821 -.4 1.012 -1.288 .42 -1.99 l -.362 -.429 C 8.596 11.478 8 9.85 8 8.71 V 7 a 4 4 0 0 1 8 0 v 1.71 c 0 1.14 -.6 2.773 -1.332 3.642 l -.361 .428 c -.59 .699 -.406 1.588 .419 1.99 l 5.66 2.762 c .615 .3 1.114 1.093 1.114 1.783 V 20 a 1 1 0 0 1 -1 1 h -17 a 1 1 0 0 1 -1 -1 z", true)
+    )
+    val Contacts = vector("Contacts", 24.0f, 24.0f,
+        Shape("M 18.8 19.8 v -.485 c 0 -.229 -.235 -.605 -.44 -.705 l -5.66 -2.76 c -1.527 -.745 -1.904 -2.546 -.81 -3.843 l .36 -.428 c .552 -.654 1.05 -2.014 1.05 -2.868 V 7 c 0 -1.545 -1.254 -2.8 -2.8 -2.8 A 2.803 2.803 0 0 0 7.7 7 v 1.71 c 0 .856 .496 2.21 1.05 2.866 l .36 .429 c 1.097 1.299 .715 3.099 -.81 3.843 L 2.64 18.61 c -.203 .099 -.44 .479 -.44 .705 v .485 h 16.6 z M 1 20 v -.685 c 0 -.685 .498 -1.483 1.114 -1.784 l 5.66 -2.762 c .821 -.4 1.012 -1.288 .42 -1.99 l -.362 -.429 C 7.096 11.478 6.5 9.85 6.5 8.71 V 7 a 4 4 0 0 1 8 0 v 1.71 c 0 1.14 -.6 2.773 -1.332 3.642 l -.361 .428 c -.59 .699 -.406 1.588 .419 1.99 l 5.66 2.762 c .615 .3 1.114 1.093 1.114 1.783 V 20 a 1 1 0 0 1 -1 1 H 2 a 1 1 0 0 1 -1 -1 z m 19 -5.5 h 3 v 1.2 h -3 v -1.2 z m -2 -3 h 5 v 1.2 h -5 v -1.2 z m -2 -3 h 7 v 1.2 h -7 V 8.5 z", true)
+    )
+    val ContactsFilled = vector("ContactsFilled", 24.0f, 24.0f,
+        Shape("M 1 20 v -.685 c 0 -.685 .498 -1.483 1.114 -1.784 l 5.66 -2.762 c .821 -.4 1.012 -1.288 .42 -1.99 l -.362 -.429 C 7.096 11.478 6.5 9.85 6.5 8.71 V 7 a 4 4 0 0 1 8 0 v 1.71 c 0 1.14 -.6 2.773 -1.332 3.642 l -.361 .428 c -.59 .699 -.406 1.588 .419 1.99 l 5.66 2.762 c .615 .3 1.114 1.093 1.114 1.783 V 20 a 1 1 0 0 1 -1 1 H 2 a 1 1 0 0 1 -1 -1 z m 19 -5.5 h 3 V 16 h -3 v -1.5 z m -2 -3 h 5 V 13 h -5 v -1.5 z m -2 -3 h 7 V 10 h -7 V 8.5 z", true)
+    )
+    val Discover = vector("Discover", 24.0f, 24.0f,
+        Shape("M 12 22 C 6.477 22 2 17.523 2 12 S 6.477 2 12 2 s 10 4.477 10 10 -4.477 10 -10 10 z m -1.396 -11.396 l -2.957 5.749 5.75 -2.957 2.956 -5.749 -5.75 2.957 z", true)
+    )
+    val DiscoverOutline = vector("DiscoverOutline", 24.0f, 24.0f,
+        Shape("M 12 20.8 a 8.8 8.8 0 1 0 0 -17.6 8.8 8.8 0 0 0 0 17.6 z m 0 1.2 C 6.477 22 2 17.523 2 12 S 6.477 2 12 2 s 10 4.477 10 10 -4.477 10 -10 10 z m -.877 -10.877 l -1.856 3.61 3.61 -1.856 1.856 -3.61 -3.61 1.856 z m -.89 -.89 l 5.891 -3.03 a .5 .5 0 0 1 .674 .673 l -3.03 5.892 -5.892 3.03 a .5 .5 0 0 1 -.674 -.674 l 3.03 -5.892 z", true)
+    )
+    val Arrow = vector("Arrow", 12.0f, 24.0f,
+        Shape("M 7.588 12.43 l -1.061 1.06 L .748 7.713 a .996 .996 0 0 1 0 -1.413 L 6.527 .52 l 1.06 1.06 -5.424 5.425 5.425 5.425 z", true, rotation = -180f, pivotX = 5.02f, pivotY = 9.505f)
+    )
+    val Like = vector("Like", 24.0f, 24.0f,
+        Shape("M 19.285 12.645 a 3.8 3.8 0 0 0 -5.416 -5.332 c -.192 .192 -.436 .427 -.732 .707 l -.823 .775 -.823 -.775 c -.297 -.28 -.54 -.515 -.733 -.707 a 3.8 3.8 0 0 0 -5.374 0 c -1.468 1.469 -1.485 3.844 -.054 5.32 l 6.984 6.984 6.97 -6.972 z m -14.75 -6.18 a 5 5 0 0 1 7.072 0 c .182 .182 .418 .41 .707 .682 .288 -.272 .524 -.5 .707 -.683 a 5 5 0 0 1 7.125 7.017 l -7.125 7.126 a 1 1 0 0 1 -1.414 0 L 4.48 13.48 a 5 5 0 0 1 .055 -7.017 z", true)
+    )
+    val LikeFilled = vector("LikeFilled", 24.0f, 24.0f,
+        Shape("M 4.536 5.778 a 5 5 0 0 1 7.07 0 c .183 .183 .42 .41 .708 .682 .288 -.272 .524 -.499 .707 -.682 a 5 5 0 0 1 7.125 7.016 L 13.02 19.92 a 1 1 0 0 1 -1.414 0 L 4.48 12.795 a 5 5 0 0 1 .055 -7.017 z", true)
+    )
+    val Delete = vector("Delete", 24.0f, 24.0f,
+        Shape("M 18.412 6.5 l -.801 13.617 A 2 2 0 0 1 15.614 22 H 8.386 a 2 2 0 0 1 -1.997 -1.883 L 5.59 6.5 H 3.5 v -1 A .5 .5 0 0 1 4 5 h 16 a .5 .5 0 0 1 .5 .5 v 1 h -2.088 z M 10 2.5 h 4 a .5 .5 0 0 1 .5 .5 v 1 h -5 V 3 a .5 .5 0 0 1 .5 -.5 z M 9 9 l .5 9 H 11 l -.4 -9 H 9 z m 4.5 0 l -.5 9 h 1.5 l .5 -9 h -1.5 z", true)
+    )
+    val More = vector("More", 24.0f, 24.0f,
+        Shape("M 7 12 a 2 2 0 1 1 -4 0 2 2 0 0 1 4 0 z m 5 -2 a 2 2 0 1 1 0 4 2 2 0 0 1 0 -4 z m 7 0 a 2 2 0 1 1 0 4 2 2 0 0 1 0 -4 z", true)
+    )
+    val More2 = vector("More2", 24.0f, 24.0f,
+        Shape("M 12 22 C 6.477 22 2 17.523 2 12 S 6.477 2 12 2 s 10 4.477 10 10 -4.477 10 -10 10 z m 0 -8.5 a 1.5 1.5 0 1 0 0 -3 1.5 1.5 0 0 0 0 3 z m 4.5 0 a 1.5 1.5 0 1 0 0 -3 1.5 1.5 0 0 0 0 3 z m -9 0 a 1.5 1.5 0 1 0 0 -3 1.5 1.5 0 0 0 0 3 z", true)
+    )
+    val Album = vector("Album", 24.0f, 24.0f,
+        Shape("M 20.8 14.409 V 5.2 H 3.2 v 8.892 l 5 -4.043 c .462 -.374 1.205 -.356 1.65 .036 l 4.477 3.933 2.282 -1.94 c .462 -.394 1.198 -.386 1.646 .017 L 20.8 14.41 z m 0 1.585 l -3.374 -3.036 -2.188 1.86 L 16.582 16 h -1.77 l -5.806 -5.06 L 3.2 15.636 V 18.8 h 17.6 v -2.806 z M 2.992 4 h 18.016 c .537 0 .992 .481 .992 1.075 v 13.85 c 0 .596 -.444 1.075 -.992 1.075 H 2.992 C 2.455 20 2 19.519 2 18.925 V 5.075 C 2 4.479 2.444 4 2.992 4 z", true)
+    )
+    val Sticker = vector("Sticker", 24.0f, 24.0f,
+        Shape("M 12 22 C 6.477 22 2 17.523 2 12 S 6.477 2 12 2 s 10 4.477 10 10 -4.477 10 -10 10 z m 0 -1.2 a 8.8 8.8 0 1 0 0 -17.6 8.8 8.8 0 0 0 0 17.6 z m -6 -8.3 h 12 a 6 6 0 1 1 -12 0 z m 6 4.8 a 4.802 4.802 0 0 0 4.649 -3.6 H 7.35 A 4.802 4.802 0 0 0 12 17.3 z m -3.5 -6.8 a 1.5 1.5 0 1 1 0 -3 1.5 1.5 0 0 1 0 3 z m 7 0 a 1.5 1.5 0 1 1 0 -3 1.5 1.5 0 0 1 0 3 z", true)
+    )
+    val Mike = vector("Mike", 24.0f, 24.0f,
+        Shape("M 8.7 6.5 v 6 a 3.3 3.3 0 1 0 6.6 0 v -6 a 3.3 3.3 0 0 0 -6.6 0 z m 3.9 13.476 V 23 h -1.2 v -3.024 A 7.5 7.5 0 0 1 4.5 12.5 V 11 h 1.2 v 1.5 a 6.3 6.3 0 0 0 12.6 0 V 11 h 1.2 v 1.5 a 7.5 7.5 0 0 1 -6.9 7.476 z M 7.5 6.5 a 4.5 4.5 0 0 1 9 0 v 6 a 4.5 4.5 0 1 1 -9 0 v -6 z", true)
+    )
+    val Close = vector("Close", 24.0f, 24.0f,
+        Shape("M 8 6.943 L 1.807 .75 .75 1.807 6.943 8 .75 14.193 l 1.057 1.057 L 8 9.057 l 6.193 6.193 1.057 -1.057 L 9.057 8 l 6.193 -6.193 L 14.193 .75 z", true, x = 4f, y = 4f)
+    )
+    val Lock = vector("Lock", 24.0f, 24.0f,
+        Shape("M 7.5 9 V 6.5 a 4.5 4.5 0 0 1 9 0 V 9 H 19 a 1 1 0 0 1 1 .999 V 21 a .997 .997 0 0 1 -1 1 H 5 a 1 1 0 0 1 -1 -.999 V 10 a .997 .997 0 0 1 1 -1 h 2.5 z M 9 9 h 6 V 6.5 a 3 3 0 0 0 -6 0 V 9 z m 2.4 6.875 V 18 h 1.2 v -2.125 a 1.5 1.5 0 1 0 -1.2 0 z", true)
+    )
+    val Music = vector("Music", 24.0f, 24.0f,
+        Shape("M 18 4.309 L 8 6.5 v 12.7 c 0 .937 -.627 1.85 -1.47 2.243 -.157 .073 -1.148 .295 -1.277 .32 -1.243 .25 -2.198 -.814 -2.25 -1.89 -.053 -1.077 .653 -1.974 1.472 -2.139 l 1.265 -.317 c .447 -.112 .76 -.514 .76 -.975 V 5.96 a 1 1 0 0 1 .786 -.976 l 11.607 -2.542 a .5 .5 0 0 1 .607 .488 v 13.61 c 0 .937 -.633 1.85 -1.483 2.243 -.158 .073 -1.158 .295 -1.288 .32 -1.253 .25 -2.217 -.814 -2.27 -1.89 -.053 -1.077 .66 -1.974 1.485 -2.139 l 1.292 -.32 c .449 -.11 .764 -.513 .764 -.975 v -9.47 z", true)
+    )
+    val Pencil = vector("Pencil", 24.0f, 24.0f,
+        Shape("M 14 3 v 2 H 5 v 14 h 14 v -9 h 2 v 10 a 1 1 0 0 1 -1 1 H 4 a 1 1 0 0 1 -1 -1 V 4 a 1 1 0 0 1 1 -1 h 10 z m 5.94 .354 l .707 .707 a .5 .5 0 0 1 0 .707 L 11.314 14.1 l -1.992 .98 a .3 .3 0 0 1 -.402 -.402 l .98 -1.992 9.333 -9.333 a .5 .5 0 0 1 .707 0 z", true)
+    )
+    val Settings = vector("Settings", 24.0f, 24.0f,
+        Shape("M 12.563 3.2 h -1.126 l -.645 2.578 -.647 .2 a 6.253 6.253 0 0 0 -1.091 .452 l -.599 .317 -2.28 -1.368 -.796 .797 1.368 2.28 -.317 .598 a 6.253 6.253 0 0 0 -.453 1.091 l -.199 .647 -2.578 .645 v 1.126 l 2.578 .645 .2 .647 c .115 .378 .267 .743 .452 1.091 l .317 .599 -1.368 2.28 .797 .796 2.28 -1.368 .598 .317 c .348 .185 .713 .337 1.091 .453 l .647 .199 .645 2.578 h 1.126 l .645 -2.578 .647 -.2 a 6.253 6.253 0 0 0 1.091 -.452 l .599 -.317 2.28 1.368 .796 -.797 -1.368 -2.28 .317 -.598 c .185 -.348 .337 -.713 .453 -1.091 l .199 -.647 2.578 -.645 v -1.126 l -2.578 -.645 -.2 -.647 a 6.253 6.253 0 0 0 -.452 -1.091 l -.317 -.599 1.368 -2.28 -.797 -.796 -2.28 1.368 -.598 -.317 a 6.253 6.253 0 0 0 -1.091 -.453 l -.647 -.199 -.645 -2.578 z m 2.945 2.17 l 1.833 -1.1 a 1 1 0 0 1 1.221 .15 l 1.018 1.018 a 1 1 0 0 1 .15 1.221 l -1.1 1.833 c .22 .412 .4 .847 .54 1.3 l 2.073 .519 a 1 1 0 0 1 .757 .97 v 1.438 a 1 1 0 0 1 -.757 .97 l -2.073 .519 c -.14 .453 -.32 .888 -.54 1.3 l 1.1 1.833 a 1 1 0 0 1 -.15 1.221 l -1.018 1.018 a 1 1 0 0 1 -1.221 .15 l -1.833 -1.1 c -.412 .22 -.847 .4 -1.3 .54 l -.519 2.073 a 1 1 0 0 1 -.97 .757 h -1.438 a 1 1 0 0 1 -.97 -.757 l -.519 -2.073 a 7.453 7.453 0 0 1 -1.3 -.54 l -1.833 1.1 a 1 1 0 0 1 -1.221 -.15 L 4.42 18.562 a 1 1 0 0 1 -.15 -1.221 l 1.1 -1.833 a 7.453 7.453 0 0 1 -.54 -1.3 l -2.073 -.519 A 1 1 0 0 1 2 12.72 v -1.438 a 1 1 0 0 1 .757 -.97 l 2.073 -.519 c .14 -.453 .32 -.888 .54 -1.3 L 4.27 6.66 a 1 1 0 0 1 .15 -1.221 L 5.438 4.42 a 1 1 0 0 1 1.221 -.15 l 1.833 1.1 c .412 -.22 .847 -.4 1.3 -.54 l .519 -2.073 A 1 1 0 0 1 11.28 2 h 1.438 a 1 1 0 0 1 .97 .757 l .519 2.073 c .453 .14 .888 .32 1.3 .54 z M 12 14.8 a 2.8 2.8 0 1 0 0 -5.6 2.8 2.8 0 0 0 0 5.6 z m 0 1.2 a 4 4 0 1 1 0 -8 4 4 0 0 1 0 8 z", true)
+    )
+    val Info = vector("Info", 24.0f, 24.0f,
+        Shape("M 12 22 C 6.477 22 2 17.523 2 12 S 6.477 2 12 2 s 10 4.477 10 10 -4.477 10 -10 10 z m 0 -1.2 a 8.8 8.8 0 1 0 0 -17.6 8.8 8.8 0 0 0 0 17.6 z M 11.4 10 h 1.2 v 7 h -1.2 v -7 z m .6 -1 a 1 1 0 1 1 0 -2 1 1 0 0 1 0 2 z", true)
+    )
+    val PhotoWall = vector("PhotoWall", 24.0f, 24.0f,
+        Shape("M 6 8 V 5 a 1 1 0 0 1 1 -1 h 14 a 1 1 0 0 1 1 1 v 10 a 1 1 0 0 1 -1 1 h -3 v -1.2 h 2.8 V 5.2 H 7.2 V 8 H 6 z M 3 8 h 14 a 1 1 0 0 1 1 1 v 10 a 1 1 0 0 1 -1 1 H 3 a 1 1 0 0 1 -1 -1 V 9 a 1 1 0 0 1 1 -1 z m .2 1.2 v 9.6 h 13.6 V 9.2 H 3.2 z", true)
+    )
 }

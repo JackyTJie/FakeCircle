@@ -2,7 +2,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose
 android {
     namespace = "io.github.fakecircle"
     compileSdk = 36
-    defaultConfig { applicationId = "io.github.fakecircle"; minSdk = 26; targetSdk = 36; versionCode = 1; versionName = "0.0.1-beta" }
+    defaultConfig { applicationId = "io.github.fakecircle"; minSdk = 26; targetSdk = 36; versionCode = 2; versionName = "0.0.1-beta2" }
     signingConfigs {
         create("release") {
             System.getenv("FAKECIRCLE_KEYSTORE_PATH")?.let { storeFile = file(it) }

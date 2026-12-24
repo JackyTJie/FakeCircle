@@ -13,6 +13,11 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.ClickableText
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -64,12 +69,12 @@ import java.util.*
                 if (post.article != null && post.article.source.isNotBlank()) Text("公众号 · ${post.article.source}", Modifier.padding(top=10.dp), color=MaterialTheme.colorScheme.onSurfaceVariant, fontSize=13.sp)
                 Row(Modifier.fillMaxWidth().padding(top=9.dp), verticalAlignment=Alignment.CenterVertically) {
                     Text(relativeTime(post.timestamp, detail), Modifier.clickable(onClick=onDetail), color=MaterialTheme.colorScheme.onSurfaceVariant, fontSize=12.sp)
-                    if (post.author == "me") Icon(Icons.Outlined.DeleteOutline, "删除动态", Modifier.padding(start=9.dp).size(15.dp).clickable {delete=true}, tint=MaterialTheme.colorScheme.secondary)
+                    if (post.author == "me") Icon(WeIcons.Delete, "删除动态", Modifier.padding(start=9.dp).size(15.dp).clickable {delete=true}, tint=MaterialTheme.colorScheme.secondary)
                     Spacer(Modifier.weight(1f))
                     Box {
-                        Box(Modifier.size(33.dp, 22.dp).clip(RoundedCornerShape(4.dp)).background(MaterialTheme.colorScheme.surfaceVariant).clickable {menu=true}, contentAlignment=Alignment.Center) { Icon(Icons.Outlined.MoreHoriz, "动态操作", Modifier.size(23.dp), tint=MaterialTheme.colorScheme.secondary) }
+                        Box(Modifier.size(33.dp, 22.dp).clip(RoundedCornerShape(4.dp)).background(MaterialTheme.colorScheme.surfaceVariant).clickable {menu=true}, contentAlignment=Alignment.Center) { Icon(DiscoveryIcons.PostMenu, "动态操作", Modifier.size(23.dp), tint=MaterialTheme.colorScheme.secondary) }
                         DropdownMenu(menu, {menu=false}) {
-                            DropdownMenuItem(text={Text(if("me" in post.likes) "取消赞" else "赞")}, leadingIcon={Icon(Icons.Outlined.FavoriteBorder, null)}, onClick={vm.changePost(post.id) {it.copy(likes=if("me" in it.likes) it.likes-"me" else it.likes+"me")};menu=false})
+                            DropdownMenuItem(text={Text(if("me" in post.likes) "取消赞" else "赞")}, leadingIcon={Icon(WeIcons.Like, null)}, onClick={vm.changePost(post.id) {it.copy(likes=if("me" in it.likes) it.likes-"me" else it.likes+"me")};menu=false})
                             DropdownMenuItem(text={Text("评论")}, onClick={reply="";comment=true;menu=false})
                             DropdownMenuItem(text={Text("编辑动态")}, onClick={menu=false;onEdit()})
                             DropdownMenuItem(text={Text("模拟点赞与评论")}, onClick={simulate=true;menu=false})
@@ -95,7 +100,7 @@ import java.util.*
     if (post.likes.isEmpty() && post.comments.isEmpty()) return
     Column(Modifier.padding(top=8.dp).fillMaxWidth().clip(RoundedCornerShape(4.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
         if (post.likes.isNotEmpty()) Row(Modifier.padding(horizontal=9.dp, vertical=8.dp)) {
-            Icon(Icons.Outlined.FavoriteBorder, null, Modifier.padding(top=2.dp).size(16.dp), tint=MaterialTheme.colorScheme.secondary)
+            Icon(WeIcons.Like, null, Modifier.padding(top=2.dp).size(16.dp), tint=MaterialTheme.colorScheme.secondary)
             Spacer(Modifier.width(7.dp))
             if (avatars) BoxWithConstraints(Modifier.weight(1f)) {
                 val columns = (maxWidth / 35.dp).toInt().coerceAtLeast(1)
@@ -129,7 +134,7 @@ import java.util.*
 
 @Composable fun ColumnScope.Detail(post: Post, vm: CircleViewModel, back: () -> Unit, onPerson: (String) -> Unit, onImages: (List<String>, Int) -> Unit, onEdit: () -> Unit) {
     var comment by remember { mutableStateOf(false) }; val context=LocalContext.current
-    Bar("详情", back) { Glyph(Icons.Outlined.MoreHoriz, "编辑动态", onEdit) }
+    Bar("详情", back) { Glyph(WeIcons.More, "编辑动态", onEdit) }
     LazyColumn(Modifier.weight(1f).background(MaterialTheme.colorScheme.surface)) {
         item { PostView(post, vm, true, onPerson, {}, onImages, onEdit) }
         if(post.article!=null) item {
@@ -137,10 +142,31 @@ import java.util.*
         }
         item {Spacer(Modifier.height(30.dp))}
     }
-    Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal=15.dp,vertical=10.dp), verticalAlignment=Alignment.CenterVertically) {
-        Text("发表评论:", Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha=.05f)).clickable {comment=true}.padding(13.dp), color=MaterialTheme.colorScheme.onSurfaceVariant)
-        Glyph(Icons.Outlined.SentimentSatisfiedAlt,"评论", {comment=true})
-        Glyph(Icons.Outlined.Image,"查看动态图片", {if(post.images.isNotEmpty())onImages(post.images,0) else comment=true})
+    var draft by rememberSaveable(post.id) {mutableStateOf("")}
+    fun send() {
+        if(draft.isNotBlank()) {
+            vm.changePost(post.id) {it.copy(comments=it.comments+Comment(author="me",text=draft.trim()))}
+            draft=""
+        }
+    }
+    Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal=16.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
+        Row(Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha=.05f)),verticalAlignment=Alignment.CenterVertically) {
+            Box(Modifier.weight(1f).padding(start=12.dp,end=5.dp),contentAlignment=Alignment.CenterStart) {
+                if(draft.isBlank()) Text("发表评论:",fontSize=16.sp,color=MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha=.65f))
+                BasicTextField(draft,{draft=it},Modifier.fillMaxWidth(),singleLine=true,
+                    textStyle=LocalTextStyle.current.copy(fontSize=16.sp,color=MaterialTheme.colorScheme.onSurface),
+                    keyboardOptions=KeyboardOptions(imeAction=ImeAction.Send),keyboardActions=KeyboardActions(onSend={send()}))
+            }
+            Icon(WeIcons.Mike,"麦克风（外观模拟）",Modifier.padding(end=10.dp).size(19.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(9.dp))
+        Box(Modifier.size(32.dp).clickable {comment=true},contentAlignment=Alignment.Center) {Icon(WeIcons.Sticker,"评论者与回复",Modifier.size(29.dp))}
+        Spacer(Modifier.width(8.dp))
+        Box(Modifier.size(31.dp).clickable {if(post.images.isNotEmpty())onImages(post.images,0) else comment=true},contentAlignment=Alignment.Center) {Icon(WeIcons.Album,"查看动态图片",Modifier.size(29.dp))}
+        Spacer(Modifier.width(8.dp))
+        Button(onClick={send()},enabled=draft.isNotBlank(),modifier=Modifier.width(62.dp).height(34.dp),shape=RoundedCornerShape(7.dp),contentPadding=PaddingValues(0.dp),
+            colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.primary,
+                disabledContainerColor=MaterialTheme.colorScheme.onSurface.copy(alpha=.07f),disabledContentColor=MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha=.55f))) {Text("发送",fontSize=16.sp)}
     }
     if(comment) CommentEditor(post,vm,""){comment=false}
 }
@@ -174,11 +200,12 @@ import java.util.*
             Row(Modifier.fillMaxWidth().clickable {detail(pinned.first().id)}.padding(horizontal=17.dp, vertical=18.dp),verticalAlignment=Alignment.CenterVertically) {
                 Text("置顶",Modifier.width(68.dp),fontSize=21.sp,fontWeight=FontWeight.Medium)
                 pinned.take(3).forEach { p ->
-                    Box(Modifier.padding(end=5.dp).weight(1f).height(84.dp).clickable {detail(p.id)}) {
-                        if(p.images.isNotEmpty()) Pic(p.images.first(),Modifier.fillMaxSize()) else Text(p.text,Modifier.padding(5.dp),maxLines=3)
+                    Box(Modifier.padding(end=5.dp).size(88.dp).clickable {detail(p.id)}) {
+                        if(p.images.isNotEmpty()) PinnedMosaic(p.images) else if(p.article!=null) Pic(p.article.cover,Modifier.fillMaxSize()) else Text(p.text,Modifier.padding(5.dp),maxLines=3)
                     }
                 }
-                Icon(Icons.Outlined.ChevronRight,null,tint=MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.weight(1f))
+                Icon(WeIcons.Arrow,null,tint=MaterialTheme.colorScheme.onSurfaceVariant)
             }
             HorizontalDivider(Modifier.padding(horizontal=17.dp),thickness=.5.dp,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.07f))
         }
@@ -186,7 +213,7 @@ import java.util.*
             Row(Modifier.padding(start=17.dp,top=25.dp,bottom=10.dp)) {
                 Text("今天",Modifier.width(68.dp),fontSize=22.sp,fontWeight=FontWeight.Medium)
                 Column(Modifier.size(88.dp).background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClick=publish),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally) {
-                    Icon(WeIcons.Camera,null,tint=MaterialTheme.colorScheme.secondary); Text("发表",fontSize=13.sp,color=MaterialTheme.colorScheme.secondary)
+                    Icon(WeIcons.CameraFilled,null,tint=MaterialTheme.colorScheme.secondary); Text("发表",fontSize=13.sp,color=MaterialTheme.colorScheme.secondary)
                 }
             }
         }
@@ -231,7 +258,19 @@ import java.util.*
                 AsyncImage(images[i], "图片 ${i+1}", Modifier.fillMaxSize().combinedClickable(onClick=close,onDoubleClick={zoomed=!zoomed}),contentScale=if(zoomed)ContentScale.Crop else ContentScale.Fit)
             }
             Text("${pager.currentPage+1} / ${images.size}",Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(25.dp),color=Color.White)
-            Box(Modifier.align(Alignment.TopStart).statusBarsPadding()) {Glyph(Icons.Outlined.Close,"关闭图片",close,Color.White)}
+            Box(Modifier.align(Alignment.TopStart).statusBarsPadding()) {Glyph(WeIcons.Close,"关闭图片",close,Color.White)}
+        }
+    }
+}
+
+@Composable private fun PinnedMosaic(images: List<String>) {
+    val columns=if(images.size==1)1 else if(images.size<=4)2 else 3
+    Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+        images.take(9).chunked(columns).forEach {row->
+            Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(1.dp)) {
+                row.forEach {Pic(it,Modifier.weight(1f).fillMaxHeight())}
+                repeat(columns-row.size) {Spacer(Modifier.weight(1f))}
+            }
         }
     }
 }

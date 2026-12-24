@@ -1,6 +1,6 @@
 # FakeCircle
 
-[下载 v0.0.1-beta](https://github.com/JackyTJie/FakeCircle/releases/tag/v0.0.1-beta) · [构建状态](https://github.com/JackyTJie/FakeCircle/actions)
+[下载 v0.0.1-beta2](https://github.com/JackyTJie/FakeCircle/releases/tag/v0.0.1-beta2) · [构建状态](https://github.com/JackyTJie/FakeCircle/actions)
 
 原生 Android 朋友圈界面模拟器，Kotlin + Jetpack Compose，支持跟随系统深浅色。可安装、可交互、可离线浏览，数据保存在本机。
 
@@ -8,8 +8,8 @@
 
 - 发现 → 朋友圈 → 点击头像进入个人相册 → 动态详情。
 - 发布纯文字、最多九张图片或文章链接；粘贴链接后自动提取标题、封面、来源，支持手动修改。
-- 修改头像、昵称、签名和朋友圈背景；每个模拟联系人也可编辑资料。
-- 220 个虚构联系人，200 张内置照片头像；发布时任选发布者，模拟其他人的动态。
+- 修改头像、昵称、签名和朋友圈背景；每个模拟联系人也可编辑资料，支持一行一个的批量改名。
+- 278 个手工整理的默认昵称，200 张内置照片头像；发布时任选发布者，模拟其他人的动态。
 - 10–200 人去重点赞、0–30 条模拟评论；动态菜单可重新生成互动。手动评论支持选择评论者与回复。
 - 列表显示点赞昵称，详情显示头像；头像和名字可以点击，支持图片浏览、相册置顶、动态编辑与删除。
 - 自定义发布时间，默认系统深浅色，也可在「我」切换。
@@ -17,7 +17,7 @@
 
 ## 安装与使用
 
-从 [GitHub Releases](https://github.com/JackyTJie/FakeCircle/releases) 下载 `FakeCircle-v0.0.1-beta.apk` 安装，支持 Android 8.0 / API 26 及以上。首次安装可能需要在系统设置中允许安装此来源的应用。
+从 [GitHub Releases](https://github.com/JackyTJie/FakeCircle/releases) 下载 `FakeCircle-v0.0.1-beta2.apk` 安装，支持 Android 8.0 / API 26 及以上。首次安装可能需要在系统设置中允许安装此来源的应用。
 
 调试包 `app/build/outputs/apk/debug/app-debug.apk` 供本地开发使用，与发布包签名不同，二者不能直接覆盖安装。
 
@@ -50,13 +50,22 @@ CI 在 main 分支 push / pull request 时构建、测试、运行 Lint，并上
 
 微信可能返回验证页、过期页面或缺失元数据，无法保证每个链接都能提取；失败时会明确提示并保留手动输入。发布的卡片使用提取后的快照，后续不会随原网页自动更新。明文 HTTP 链接会尝试升级为 HTTPS；不支持只提供 HTTP 的网站。
 
+
+## 昵称编辑与升级
+
+「我」→「模拟联系人」：点按任意联系人，编辑昵称、头像、签名与背景；支持英文、大小写、中英混写、数字、空格与 emoji。「批量改名」按当前联系人顺序一行一个，可粘贴整份名单，保存前会检查数量、长度和重复。
+
+`v0.0.1-beta2` 重做了默认昵称库，采用更接近日常社交账号的混合风格。新安装使用 278 个默认联系人；从旧版升级时保留已有联系人数量，只迁移尚未修改的旧默认昵称。自定义昵称、头像、背景、签名、本人资料和动态都保留，点赞与评论始终通过稳定联系人 ID 关联。
+
+首次迁移在应用私有目录保留 `circle.before-nicknames-v2.json` 原始数据备份，不会重复覆盖已有备份。同签名更新请直接覆盖安装，不要先卸载。
+
 ## 数据与隐私
 
 没有账号、统计、后台上传。数据位于应用私有目录 `files/circle.json`；导入照片位于 `files/images/`。卸载会清除这些数据。删除动态不会立即清除导入照片，以免其他动态或个人资料引用失效。首版不提供跨设备备份/导入。
 
 ## 素材与许可
 
-代码为 [MIT](LICENSE)。示例照片、作者和昵称风格参考见 [素材来源](docs/SOURCES.md)。本项目不使用用户提供的参考截图素材。
+代码为 [MIT](LICENSE)。示例照片、作者和昵称风格参考见 [素材来源](docs/SOURCES.md)。项目不包含参考截图中的个人头像、照片和姓名；界面布局与发现页图标按参考图和设备上的矢量轮廓核对，归属见 [图标出处](docs/ICON_PROVENANCE.md)。常用单色图标使用官方 WeUI 原始 SVG 路径，来源和 MIT 声明保存在 `third_party/weui-icons/`。
 
 验证记录见 [VALIDATION.md](docs/VALIDATION.md)，界面预览见 [截图目录](docs/screenshots)。
 
@@ -74,11 +83,11 @@ CI 在 main 分支 push / pull request 时构建、测试、运行 Lint，并上
 3. 创建和推送对应 tag：
 
 ```bash
-git tag -a v0.0.1-beta -m "FakeCircle v0.0.1-beta"
-git push origin v0.0.1-beta
+git tag -a v0.0.1-beta3 -m "FakeCircle v0.0.1-beta3"
+git push origin v0.0.1-beta3
 ```
 
-后续版本需要使用新的 tag，例如 `v0.0.2-beta`。不要覆盖已经发布的 tag。`Release APK` 也支持在 Actions 界面使用已有 tag 手动触发；若 Release 已经存在，工作流会停止，避免意外覆盖附件。
+后续版本需要使用新的 tag，例如上面的 `v0.0.1-beta3`。不要覆盖已经发布的 tag。`Release APK` 也支持在 Actions 界面使用已有 tag 手动触发；若 Release 已经存在，工作流会停止，避免意外覆盖附件。
 
 ### 发布签名
 
@@ -92,4 +101,4 @@ git push origin v0.0.1-beta
 
 图标按要求采用微信双气泡样式，桌面名称为 FakeCircle；项目没有微信登录、账号或聊天服务，也不向系统声明自己是微信。系统时间、电量、通知和导航栏保留设备真实显示。
 
-这是 `0.0.1-beta` 测试版：尚未覆盖各手机品牌的真机适配；个别链接可能需要手动补全。无跨设备备份/恢复，也不接受其他应用分享导入。
+这是 `0.0.1-beta2` 测试版：尚未覆盖各手机品牌的真机适配；个别链接可能需要手动补全。无跨设备备份/恢复，也不接受其他应用分享导入。

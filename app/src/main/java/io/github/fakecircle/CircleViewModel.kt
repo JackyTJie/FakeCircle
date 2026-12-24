@@ -22,20 +22,33 @@ class CircleViewModel(app: Application) : AndroidViewModel(app) {
     private val saveLock = Mutex()
     private val disk = AtomicFile(File(app.filesDir, "circle.json"))
     init { viewModelScope.launch {
-        val result = withContext(Dispatchers.IO) { runCatching { if (disk.baseFile.exists()) DataCodec.decode(disk.readFully().toString(Charsets.UTF_8)) else seed() } }
-        result.onSuccess { data = it }.onFailure { loadError = "本地数据读取失败。原文件已保留，请备份后检查：${it.message}" }
+        val result = withContext(Dispatchers.IO) { runCatching {
+            if (!disk.baseFile.exists()) return@runCatching seed() to false
+            val raw = disk.readFully().toString(Charsets.UTF_8)
+            val original = DataCodec.decode(raw)
+            val upgraded = Nicknames.upgrade(original, preset("names-v1.txt"), preset("names.txt"))
+            if (upgraded != original) {
+                // Keep the pre-migration data once; never overwrite an existing backup.
+                val backup = File(app.filesDir, "circle.before-nicknames-v2.json")
+                if (!backup.exists()) backup.writeText(raw)
+            }
+            upgraded to (upgraded != original)
+        } }
+        result.onSuccess { (loaded, changed) -> data = loaded; if (changed) update { it } }
+            .onFailure { loadError = "本地数据读取失败。原文件已保留，请备份后检查：${it.message}" }
     } }
+    private fun preset(file: String) = getApplication<Application>().assets.open(file).bufferedReader().use { it.readLines().filter(String::isNotBlank) }
     private fun seed(): AppData {
-        val names = getApplication<Application>().assets.open("names.txt").bufferedReader().readLines().filter(String::isNotBlank)
-        val people = names.mapIndexed { i, name -> Person("friend_$i", name, "file:///android_asset/avatars/${(i % 200).toString().padStart(3, '0')}.jpg", signature = listOf("记录一些日常。", "生活明朗，万物可爱。", "慢慢来，也很好。", "心有山海，自在随行。")[i % 4]) }
-        val me = Person("me", "小满", "file:///android_asset/avatars/000.jpg")
+        val names = preset("names.txt")
+        val people = names.mapIndexed { i, name -> Person("friend_$i", name, "file:///android_asset/avatars/${(i % 200).toString().padStart(3, '0')}.jpg", signature = listOf("", "有空再说", "偶尔出现", "just chilling", "吃饱了再想", "周末见", "记录一下", "保持联系")[i % 8]) }
+        val me = Person("me", "momo", "file:///android_asset/avatars/000.jpg")
         val now = System.currentTimeMillis()
         val posts = listOf(
-            Post(author = people[7].id, text = "冬日散步计划 ☀️\n天气好的时候，就出门走走。", images = listOf("file:///android_asset/photo_0.jpg", "file:///android_asset/photo_1.jpg", "file:///android_asset/photo_2.jpg"), timestamp = now - 18 * 60000, likes = Simulation.likes(people, 12), comments = Simulation.comments(people, 2)),
-            Post(text = "收集生活里的小美好。", images = listOf("file:///android_asset/photo_3.jpg"), timestamp = now - 42 * 60000, likes = Simulation.likes(people, 36), comments = Simulation.comments(people, 3)),
-            Post(author = people[18].id, text = "今日份的松弛感。", images = (4..9).map { "file:///android_asset/photo_$it.jpg" }, timestamp = now - 110 * 60000, likes = Simulation.likes(people, 18)),
-            Post(text = "风景会记得每一次出发。", images = (0..8).map { "file:///android_asset/photo_$it.jpg" }, timestamp = now - 4 * 86400000L, likes = Simulation.likes(people, 21), pinned = true),
-            Post(author = people[32].id, text = "今天也要好好吃饭，好好生活。", timestamp = now - 86400000L, likes = Simulation.likes(people, 10))
+            Post(author = people[7].id, text = "天气好，出门透口气 ☀️", images = listOf("file:///android_asset/photo_0.jpg", "file:///android_asset/photo_1.jpg", "file:///android_asset/photo_2.jpg"), timestamp = now - 18 * 60000, likes = Simulation.likes(people, 12), comments = Simulation.comments(people, 2)),
+            Post(text = "随手拍的", images = listOf("file:///android_asset/photo_3.jpg"), timestamp = now - 42 * 60000, likes = Simulation.likes(people, 36), comments = Simulation.comments(people, 3)),
+            Post(author = people[18].id, text = "周末就这样吧", images = (4..9).map { "file:///android_asset/photo_$it.jpg" }, timestamp = now - 110 * 60000, likes = Simulation.likes(people, 18)),
+            Post(text = "一些相册库存", images = (0..8).map { "file:///android_asset/photo_$it.jpg" }, timestamp = now - 4 * 86400000L, likes = Simulation.likes(people, 21), pinned = true),
+            Post(author = people[32].id, text = "又到饭点了", timestamp = now - 86400000L, likes = Simulation.likes(people, 10))
         )
         return AppData(me, people, posts)
     }

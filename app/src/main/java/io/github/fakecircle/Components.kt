@@ -1,6 +1,8 @@
 package io.github.fakecircle
 
 import androidx.compose.foundation.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -23,7 +25,7 @@ import java.util.*
 val Green = Color(0xFF07C160)
 @Composable fun Pic(uri: String, modifier: Modifier, description: String? = null) {
     Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
-        Icon(Icons.Outlined.Image, null, Modifier.size(22.dp), tint=MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha=.4f))
+        Icon(WeIcons.Album, null, Modifier.size(22.dp), tint=MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha=.4f))
         AsyncImage(model = uri, contentDescription = description, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     }
 }
@@ -41,16 +43,19 @@ val Green = Color(0xFF07C160)
     }
 }
 @Composable fun Cell(title: String, icon: ImageVector? = null, color: Color = MaterialTheme.colorScheme.onSurface, subtitle: String? = null, onClick: () -> Unit) {
+    Column {
     Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).clickable(onClick=onClick).heightIn(min=57.dp).padding(horizontal=19.dp, vertical=16.dp), verticalAlignment=Alignment.CenterVertically) {
-        if (icon != null) { if(title=="朋友圈") MomentsIcon() else Icon(icon, null, Modifier.size(25.dp), tint=color); Spacer(Modifier.width(22.dp)) }
+        if (icon != null) { if(title=="朋友圈") MomentsIcon() else Icon(icon, null, Modifier.size(25.dp), tint=color); Spacer(Modifier.width(14.dp)) }
         Text(title, Modifier.weight(1f), fontSize=17.sp)
         if (subtitle != null) Text(subtitle, color=MaterialTheme.colorScheme.onSurfaceVariant, fontSize=14.sp)
-        Spacer(Modifier.width(7.dp)); Icon(Icons.Outlined.ChevronRight, null, Modifier.size(22.dp), tint=MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(7.dp)); Icon(WeIcons.Arrow, null, Modifier.size(22.dp), tint=MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if(title=="扫一扫" || title=="看一看") HorizontalDivider(Modifier.padding(start=58.dp),thickness=.5.dp,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.07f))
     }
 }
 @Composable fun SectionLabel(text: String) { Text(text, Modifier.padding(start=20.dp, top=23.dp, bottom=10.dp), fontSize=13.sp, color=MaterialTheme.colorScheme.onSurfaceVariant) }
-@Composable fun EditField(label: String, value: String, onChange: (String) -> Unit, lines: Int = 1, modifier: Modifier = Modifier) {
-    OutlinedTextField(value, onChange, modifier.fillMaxWidth(), label={ Text(label) }, minLines=lines, singleLine=lines==1, shape=RoundedCornerShape(7.dp))
+@Composable fun EditField(label: String, value: String, onChange: (String) -> Unit, lines: Int = 1, modifier: Modifier = Modifier, keyboardType: KeyboardType = KeyboardType.Text) {
+    OutlinedTextField(value, onChange, modifier.fillMaxWidth(), label={ Text(label) }, minLines=lines, singleLine=lines==1, keyboardOptions=KeyboardOptions(keyboardType=keyboardType), shape=RoundedCornerShape(7.dp))
 }
 @Composable fun ArticleCard(article: Article, compact: Boolean = false, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(if (compact) 0.dp else 5.dp)).background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClick=onClick).padding(6.dp), verticalAlignment=Alignment.CenterVertically) {

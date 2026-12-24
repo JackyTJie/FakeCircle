@@ -86,7 +86,7 @@ import java.util.*
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {listOf("文字","图片","链接").forEach {m-> FilterChip(selected=mode==m,onClick={mode=m;error=""},label={Text(m)})}}
         TextField(text,{text=it},Modifier.fillMaxWidth().heightIn(min=125.dp),placeholder={Text("这一刻的想法……")},colors=TextFieldDefaults.colors(focusedContainerColor=MaterialTheme.colorScheme.surface,unfocusedContainerColor=MaterialTheme.colorScheme.surface,focusedIndicatorColor=androidx.compose.ui.graphics.Color.Transparent,unfocusedIndicatorColor=androidx.compose.ui.graphics.Color.Transparent))
         if(mode=="链接") {
-            EditField("粘贴文章链接",url,{url=it;parsedUrl=""})
+            EditField("粘贴文章链接",url,{url=it;parsedUrl=""},keyboardType=androidx.compose.ui.text.input.KeyboardType.Uri)
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
                 TextButton(onClick={clipboard.getText()?.text?.let {url=it;parsedUrl=""}}){Text("从剪贴板粘贴")}
                 TextButton(enabled=url.isNotBlank() && !busy,onClick={ parsedUrl=""; retry++
@@ -94,14 +94,14 @@ import java.util.*
             }
             EditField("文章标题",title,{title=it},2)
             Spacer(Modifier.height(9.dp));EditField("公众号 / 来源",source,{source=it})
-            Spacer(Modifier.height(9.dp));EditField("封面图片链接（也可从相册选择）",cover,{cover=it})
-            TextButton(enabled=!importing,onClick={pickCover=true;imagePicker.launch("image/*")}){Icon(Icons.Outlined.Image,null);Text(" 选择封面图片")}
+            Spacer(Modifier.height(9.dp));EditField("封面图片链接（也可从相册选择）",cover,{cover=it},keyboardType=androidx.compose.ui.text.input.KeyboardType.Uri)
+            TextButton(enabled=!importing,onClick={pickCover=true;imagePicker.launch("image/*")}){Icon(WeIcons.Album,null);Text(" 选择封面图片")}
             if(title.isNotBlank()) {SectionLabel("卡片预览");ArticleCard(Article(url,title,cover,source)){} }
             if(parsedUrl.isBlank() && title.isBlank())Text("粘贴链接后自动提取；遇到验证页时可手动补全。",fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if(mode=="图片") {
             images.chunked(3).forEachIndexed { row, group -> Row(horizontalArrangement=Arrangement.spacedBy(6.dp),modifier=Modifier.padding(bottom=6.dp)) {group.forEachIndexed { col, image ->
-                Box(Modifier.size(90.dp)) {Pic(image,Modifier.fillMaxSize());IconButton(onClick={images=images.filterIndexed {i,_->i!=row*3+col}},modifier=Modifier.align(Alignment.TopEnd).size(28.dp).background(MaterialTheme.colorScheme.surface.copy(alpha=.8f))) {Icon(Icons.Outlined.Close,"移除图片",Modifier.size(18.dp))}}
+                Box(Modifier.size(90.dp)) {Pic(image,Modifier.fillMaxSize());IconButton(onClick={images=images.filterIndexed {i,_->i!=row*3+col}},modifier=Modifier.align(Alignment.TopEnd).size(28.dp).background(MaterialTheme.colorScheme.surface.copy(alpha=.8f))) {Icon(WeIcons.Close,"移除图片",Modifier.size(18.dp))}}
             }}}
             if(images.size<9)OutlinedButton(enabled=!importing,onClick={pickCover=false;imagePicker.launch("image/*")}){Icon(Icons.Outlined.Add,null);Text(" 添加图片 ${images.size}/9")}
             if(importing)LinearProgressIndicator(Modifier.fillMaxWidth())
